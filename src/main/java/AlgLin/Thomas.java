@@ -1,11 +1,26 @@
 package AlgLin;
 
+/**
+ * Implémente l'algorithme de Thomas pour résoudre les systèmes linéaires
+ * tridiagonaux.
+*/
 public class Thomas extends SysLin {
 
+	/**
+	 * Constructeur pour l'algorithme de Thomas.
+	 * @param matriceSystem La matrice tridiagonale du système.
+	 * @param secondMembre Le vecteur second membre du système.
+	 * @throws ErreurDimentionSys Si les dimensions sont incompatibles.
+	*/
 	public Thomas(Mat3Diag matriceSystem, Vecteur secondMembre) throws ErreurDimentionSys {
 		super(matriceSystem, secondMembre);
 	}
 
+	/**
+	 * Résout le système linéaire Ax = B en utilisant l'algorithme de Thomas.
+	 * @return Le vecteur solution x.
+	 * @throws IrregularSysLinException Si le système est singulier ou invalide.
+	*/
 	@Override
 	public Vecteur Resolution() throws IrregularSysLinException {
 		Mat3Diag A = (Mat3Diag) this.getmatriceSystem();
