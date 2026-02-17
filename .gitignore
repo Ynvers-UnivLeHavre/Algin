@@ -1,5 +1,8 @@
-*Rapport/
 target/
+bin/
 *TD3/
 *.zip
-bin/
+*.aux
+*.log
+*.out
+*.toc

@@ -69,10 +69,20 @@ public class Matrice {
 		String matr = "";
 		for (int i = 0; i < ligne; i++) {
 			for (int j = 0; j < colonne; j++) {
-				if (j == 0) {
-					matr += this.getCoef(i, j);
+				double val = this.getCoef(i, j);
+				// Si la valeur est très proche d'un entier, on l'affiche comme tel
+				if (Math.abs(val - Math.round(val)) < EPSILON) {
+					if (j == 0) {
+						matr += (long) Math.round(val);
+					} else {
+						matr += " " + (long) Math.round(val);
+					}
 				} else {
-					matr += " " + this.getCoef(i, j);
+					if (j == 0) {
+						matr += val;
+					} else {
+						matr += " " + val;
+					}
 				}
 			}
 			matr += "\n";
