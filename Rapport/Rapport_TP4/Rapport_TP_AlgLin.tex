@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tcolorbox} % Pour les boîtes colorées
+\usepackage{lmodern} % Police plus moderne
+
+% Couleurs personnalisées
+\definecolor{primary}{RGB}{0, 102, 204}
+\definecolor{secondary}{RGB}{0, 51, 102}
+\definecolor{accent}{RGB}{255, 153, 51}
+\definecolor{codebg}{RGB}{245, 245, 245}
+
+% Configuration de hyperref
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=magenta,      
+    urlcolor=cyan,
+}
+
+% Configuration des listings pour Java
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{primary}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!80!black},
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    stepnumber=1,
+    frame=single,
+    rulecolor=\color{black!20},
+    backgroundcolor=\color{codebg},
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b,
+    inputencoding=utf8,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {œ}{{\oe}}1 {ù}{{\`u}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c{C}}}1 {Œ}{{\OE}}1 {Ù}{{\`U}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+}
+
+% En-tête et pied de page
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textcolor{secondary}{\textbf{ADHO Nathan}}}
+\lhead{\textcolor{secondary}{\textit{TP4 - AlgLin}}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primary}\leaders\hrule height \headrulewidth\hfill}}
+
+% Commandes pour les boîtes
+\newtcolorbox{infobox}[1]{colback=blue!5!white,colframe=primary,title=#1,fonttitle=\bfseries}
+\newtcolorbox{warnbox}[1]{colback=orange!10!white,colframe=accent,title=#1,fonttitle=\bfseries}
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge \bfseries \textcolor{secondary}{RAPPORT DE TP}}\\[0.5cm]
+    {\LARGE \textcolor{primary}{Programmation Scientifique}}\\[2cm]
+    
+    \rule{\linewidth}{0.5mm} \\[0.4cm]
+    {\huge \bfseries TP4 : Résolution de Systèmes Tridiagonaux}\\[0.4cm]
+    \rule{\linewidth}{0.5mm} \\[2cm]
+    
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushleft} \large
+            \emph{Étudiant :}\\
+            \textbf{ADHO Nathan}\\
+            L3 Informatique
+        \end{flushleft}
+    \end{minipage}
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushright} \large
+            \emph{Date :}\\
+            \today
+        \end{flushright}
+    \end{minipage}
+    
+    \vfill
+    
+    {\large Université du Havre Normandie}\\[0.5cm]
+    
+\end{titlepage}
+
+\newpage
+
+% Table des matières
+{
+  \hypersetup{linkcolor=black}
+  \tableofcontents
+}
+\newpage
+
+% Introduction
+\section{\textcolor{primary}{Introduction}}
+
+Ce rapport présente les travaux réalisés lors de la séance de TP 4, consacrée à la gestion efficace et à la résolution de systèmes linéaires impliquant des \textbf{matrices tridiagonales}.
+
+\begin{infobox}{Matrice Tridiagonale}
+Une matrice tridiagonale est une matrice creuse dont les seuls éléments non nuls se trouvent sur la diagonale principale, la diagonale supérieure et la diagonale inférieure.
+\end{infobox}
+
+Ces matrices apparaissent fréquemment dans la résolution numérique d'équations différentielles (ex: équation de la chaleur 1D).
+
+\paragraph{Objectifs :}
+\begin{enumerate}
+    \item Implémenter une structure de données optimisée pour stocker ces matrices sans gaspiller de mémoire (classe \texttt{Mat3Diag}).
+    \item Implémenter l'algorithme de Thomas, une version simplifiée et optimisée de l'élimination de Gauss, pour résoudre les systèmes $Ax=d$ où $A$ est tridiagonale.
+\end{enumerate}
+
+\newpage
+
+% Méthodologie
+\section{\textcolor{primary}{Implémentation et Méthodologie}}
+
+\subsection{Stockage optimisé : Classe \texttt{Mat3Diag}}
+
+Au lieu de stocker $n^2$ coefficients (dont la majorité sont nuls), nous avons créé la classe \texttt{Mat3Diag} qui ne stocke que les 3 diagonales utiles dans un tableau de dimension $3 \times n$.
+\begin{itemize}
+    \item \texttt{coefficient[0]} : Diagonale inférieure ($a_i$)
+    \item \texttt{coefficient[1]} : Diagonale principale ($b_i$)
+    \item \texttt{coefficient[2]} : Diagonale supérieure ($c_i$)
+\end{itemize}
+
+Cette approche réduit la complexité spatiale de $O(n^2)$ à $O(n)$. Nous avons redéfini les méthodes d'accès (\texttt{getCoef}) pour simuler une matrice complète tout en accédant au stockage compressé.
+
+\subsection{Algorithme de Thomas}
+
+L'algorithme de Thomas est une factorisation LU spécialisée. Il se déroule en deux étapes :
+\begin{enumerate}
+    \item \textbf{Descente (Forward Elimination)} : On élimine les coefficients sous la diagonale principale pour obtenir une matrice triangulaire supérieure. On calcule de nouveaux coefficients $c'_i$ et un vecteur second membre modifié $d'_i$.
+    \item \textbf{Remontée (Back Substitution)} : On résout le système triangulaire en partant de la dernière équation vers la première.
+\end{enumerate}
+
+\begin{infobox}{Complexité}
+La complexité temporelle de cet algorithme est de $O(n)$, ce qui est considérablement plus rapide que l'élimination de Gauss classique en $O(n^3)$.
+\end{infobox}
+
+\newpage
+
+% Résultats
+\section{\textcolor{primary}{Résultats et Validation}}
+
+Pour valider notre implémentation, nous avons testé la résolution sur le système suivant :
+
+$$
+A = \begin{pmatrix}
+2 & -1 & 0 & 0 \\
+-1 & 2 & -1 & 0 \\
+0 & -1 & 2 & -1 \\
+0 & 0 & -1 & 1
+\end{pmatrix}
+\quad
+D = \begin{pmatrix}
+0 \\
+0 \\
+1 \\
+0
+\end{pmatrix}
+$$
+
+\subsection{Résultats obtenus}
+
+Le programme a fourni la solution suivante :
+$$ X = \begin{pmatrix} 1 \\ 2 \\ 3 \\ 3 \end{pmatrix} $$
+
+\subsection{Vérification}
+Nous avons vérifié numériquement que $A \times X$ redonne bien le vecteur $D$.
+$$
+\begin{pmatrix}
+2(1) - 1(2) \\
+-1(1) + 2(2) - 1(3) \\
+-1(2) + 2(3) - 1(3) \\
+-1(3) + 1(3)
+\end{pmatrix}
+=
+\begin{pmatrix}
+0 \\
+0 \\
+1 \\
+0
+\end{pmatrix}
+= D
+$$
+
+Le test est concluant. L'algorithme a également été validé sur des tailles de matrices plus importantes.
+
+\begin{warnbox}{Amélioration de l'affichage}
+Nous avons corrigé un défaut d'affichage où des résultats entiers (ex: 1.0, 2.0) s'affichaient sous forme de nombres flottants avec des erreurs d'arrondi (ex: 0.999...). Une amélioration dans \texttt{Matrice.toString()} permet désormais un affichage propre des entiers.
+\end{warnbox}
+
+% Conclusion
+\section{\textcolor{primary}{Conclusion}}
+
+Ce TP a permis de mettre en œuvre une structure de données adaptée aux matrices creuses (tridiagonales) et un algorithme de résolution optimisé. L'algorithme de Thomas s'avère extrêmement efficace pour ce type de problème, passant d'une complexité cubique à une complexité linéaire. C'est une méthode fondamentale en calcul scientifique pour résoudre des problèmes 1D discrétisés.
+
+\newpage
+
+% Annexe : Code source
+\appendix
+\section{\textcolor{primary}{Annexe : Codes Sources Développés}}
+
+Cette annexe contient le code des classes spécifiquement développées pour ce TP.
+
+\subsection{Mat3Diag.java}
+\lstinputlisting{../../src/main/java/AlgLin/Mat3Diag.java}
+
+\newpage
+\subsection{Thomas.java}
+\lstinputlisting{../../src/main/java/AlgLin/Thomas.java}
+
+\end{document}
